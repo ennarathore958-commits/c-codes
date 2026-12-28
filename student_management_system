@@ -1,0 +1,201 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Student
+{
+    int roll;
+    char name[50];
+    float marks;
+};
+
+void add()
+{
+    struct Student s;
+    FILE *fp = fopen("student.dat","ab");
+
+    if(fp == NULL)
+    {
+        printf("File Error");
+        return;
+    }
+
+    printf("Enter Roll No: ");
+    scanf("%d",&s.roll);
+
+    printf("Enter Name: ");
+    scanf(" %[^\n]",s.name);
+
+    printf("Enter Marks: ");
+    scanf("%f",&s.marks);
+
+    fwrite(&s,sizeof(s),1,fp);
+    fclose(fp);
+
+    printf("Student Added Successfully!\n");
+}
+
+void display()
+{
+    struct Student s;
+    FILE *fp = fopen("student.dat","rb");
+
+    if(fp == NULL)
+    {
+        printf("No Records Found\n");
+        return;
+    }
+
+    while(fread(&s,sizeof(s),1,fp))
+    {
+        printf("\nRoll: %d",s.roll);
+        printf("\nName: %s",s.name);
+        printf("\nMarks: %.2f\n",s.marks);
+    }
+
+    fclose(fp);
+}
+
+void search()
+{
+    struct Student s;
+    int r, found=0;
+
+    FILE *fp = fopen("student.dat","rb");
+
+    printf("Enter Roll No: ");
+    scanf("%d",&r);
+
+    if(fp == NULL)
+    {
+        printf("No Records Found");
+        return;
+    }
+
+    while(fread(&s,sizeof(s),1,fp))
+    {
+        if(s.roll == r)
+        {
+            printf("\nName: %s",s.name);
+            printf("\nMarks: %.2f",s.marks);
+            found=1;
+            break;
+        }
+    }
+
+    if(!found)
+        printf("Student Not Found");
+
+    fclose(fp);
+}
+
+void update()
+{
+    struct Student s;
+    int r, found=0;
+
+    FILE *fp=fopen("student.dat","rb+");
+
+    printf("Enter Roll No: ");
+    scanf("%d",&r);
+
+    if(fp == NULL)
+    {
+        printf("No Records Found");
+        return;
+    }
+
+    while(fread(&s,sizeof(s),1,fp))
+    {
+        if(s.roll == r)
+        {
+            printf("Enter New Name: ");
+            scanf(" %[^\n]",s.name);
+
+            printf("Enter New Marks: ");
+            scanf("%f",&s.marks);
+
+            fseek(fp,-sizeof(s),SEEK_CUR);
+            fwrite(&s,sizeof(s),1,fp);
+
+            found=1;
+            printf("Record Updated!");
+            break;
+        }
+    }
+
+    if(!found)
+        printf("Student Not Found");
+
+    fclose(fp);
+}
+
+void delete()
+{
+    struct Student s;
+    int r, found=0;
+
+    FILE *fp=fopen("student.dat","rb");
+    FILE *temp=fopen("temp.dat","wb");
+
+    printf("Enter Roll No: ");
+    scanf("%d",&r);
+
+    if(fp == NULL || temp == NULL)
+    {
+        printf("File Error");
+        if(fp) fclose(fp);
+        if(temp) fclose(temp);
+        return;
+    }
+
+    while(fread(&s,sizeof(s),1,fp))
+    {
+        if(s.roll == r)
+            found=1;
+        else
+            fwrite(&s,sizeof(s),1,temp);
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    remove("student.dat");
+    rename("temp.dat","student.dat");
+
+    if(found)
+        printf("Record Deleted!");
+    else
+        printf("Student Not Found");
+}
+
+int main()
+{
+    int ch;
+
+    do
+    {
+        printf("\n\n1. Add Student");
+        printf("\n2. Display Students");
+        printf("\n3. Search Student");
+        printf("\n4. Update Student");
+        printf("\n5. Delete Student");
+        printf("\n6. Exit");
+
+        printf("\nEnter Choice: ");
+        scanf("%d",&ch);
+
+        switch(ch)
+        {
+            case 1: add(); break;
+            case 2: display(); break;
+            case 3: search(); break;
+            case 4: update(); break;
+            case 5: delete(); break;
+            case 6: exit(0);
+            default: printf("Invalid Choice");
+        }
+
+    }while(ch != 6);
+
+    return 0;
+}
